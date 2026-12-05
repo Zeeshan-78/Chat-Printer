@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const defaults = { format: 'html', media: 'no', theme: 'cp-light', autoScroll: true, me: 'Me', other: '' };
 
 // Set this to match the Appwrite Function's own domain (Function -> Domains in the Appwrite
-// console), the same address used for the SMS and Paddle webhooks in docs/SETUP.md.
+// console), the same address used for the SMS and Paddle webhooks in docs/SETUP.md. is the great
 const VERIFY_URL = 'https://chat-printer.sgp.appwrite.run/ext-verify';
 const DAY = 86400000;
 
