@@ -104,21 +104,33 @@ function showGate(message) {
   $('gatestatus').textContent = message || '';
 }
 
-// Returns { ok, networkError } so the caller can tell "couldn't reach the server" apart from
-// "the server rejected this key" -- those need different messages, and looked identical before.
+// Returns { ok, detail } where detail is empty on success and otherwise the exact reason,
+// shown straight in the popup -- so a failure is readable without opening DevTools at all.
 async function verifyKey(token) {
+  let r;
   try {
-    const r = await fetch(VERIFY_URL, {
+    r = await fetch(VERIFY_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ token })
     });
-    const j = await r.json().catch(() => ({ ok: false }));
-    return { ok: !!j.ok, networkError: false };
   } catch (e) {
+    const msg = String((e && e.message) || e);
     console.error('Chat Printer: could not reach', VERIFY_URL, e);
-    return { ok: false, networkError: true };
+    return { ok: false, detail: `Could not reach ${VERIFY_URL} (${msg}). Check the address and your internet connection.` };
   }
+  if (!r.ok) {
+    const body = await r.text().catch(() => '');
+    return { ok: false, detail: `Server replied with an error (HTTP ${r.status}).${body ? ' ' + body.slice(0, 200) : ''}` };
+  }
+  let j;
+  try {
+    j = await r.json();
+  } catch (e) {
+    return { ok: false, detail: 'Server replied, but not with the expected format. The function may be misconfigured.' };
+  }
+  if (!j || j.ok !== true) return { ok: false, detail: 'That key is not valid or has expired. Get a new one from your account page.' };
+  return { ok: true, detail: '' };
 }
 
 $('verify').onclick = async () => {
@@ -126,12 +138,7 @@ $('verify').onclick = async () => {
   if (!token) { $('gatestatus').textContent = 'Paste your extension key first.'; return; }
   $('gatestatus').textContent = 'Checking...';
   const r = await verifyKey(token);
-  if (!r.ok) {
-    $('gatestatus').textContent = r.networkError
-      ? 'Could not reach the server. Check your internet connection and try again.'
-      : 'That key is not valid or has expired. Get a new one from your account page.';
-    return;
-  }
+  if (!r.ok) { $('gatestatus').textContent = r.detail; return; }
   chrome.storage.local.set({ extKey: token, extVerifiedAt: Date.now() }, () => showApp());
 };
 
@@ -143,6 +150,6 @@ chrome.storage.local.get(['extKey', 'extVerifiedAt'], async ({ extKey, extVerifi
   if (extVerifiedAt && Date.now() - extVerifiedAt < DAY) return showApp();
   const r = await verifyKey(extKey);
   if (r.ok) { chrome.storage.local.set({ extVerifiedAt: Date.now() }); showApp(); }
-  else if (r.networkError) showApp(); // don't lock the user out just because the check itself failed to reach the server
+  else if (r.detail.startsWith('Could not reach')) showApp(); // don't lock the user out just because the check itself failed to reach the server
   else { chrome.storage.local.remove(['extKey', 'extVerifiedAt']); showGate('Your sign-in expired. Paste a fresh key.'); }
 });
