@@ -308,3 +308,6 @@ select:focus,input:focus,.fld:focus{outline:0;border-color:var(--accent);box-sha
 .tgl:hover{background:var(--line)}.tgl:active{transform:scale(.92)}.tgl svg{transition:transform .4s}.tgl:hover svg{transform:rotate(25deg)}
 :root[data-theme="dark"] .tgl .i-moon,:root:not([data-theme="dark"]) .tgl .i-sun{display:none}
 html.tt *{transition:background-color .25s,color .25s,border-color .25s}
+.dash-grid>*,.dash-main,.sec,.sec>*{min-width:0}
+.snav{max-width:100%}
+@media(max-width:820px){button.burger{display:flex}}
