@@ -30,9 +30,9 @@
 <div class="mock rv d1" aria-hidden="true">
 <div class="mock-top"><span class="mdot" style="background:#FF5F57"></span><span class="mdot" style="background:#FFBD2E"></span><span class="mdot" style="background:#28C840"></span><span>chat_export.zip</span></div>
 <div class="mock-body">
-<div class="mbub l">Hi! Drop your exported chat here 📎<time>14:02</time></div>
-<div class="mbub r">chat.zip — 1,204 messages<time>14:02 ✓✓</time></div>
-<div class="mbub l">Found 1 media file. Preview ready.<time>14:03</time></div>
+<div class="mbub l" style="animation-delay:0.4s">Hi! Drop your exported chat here 📎<time>14:02</time></div>
+<div class="mbub r" style="animation-delay:1.1s">chat.zip — 1,204 messages<time>14:02 ✓✓</time></div>
+<div class="mbub l" style="animation-delay:1.7999999999999998s">Found 1 media file. Preview ready.<time>14:03</time></div>
 </div>
 <div class="mock-foot"><span class="ok">●</span> Converted locally — nothing left your device</div>
 </div>
@@ -147,21 +147,34 @@
 <div class="card banner" id="finish" hidden><b>Finish creating your account.</b> Add your name and choose a password to continue.</div>
 <div class="dash-grid">
 <aside class="card prof"><div class="avbig" id="avbig"></div><h3 id="pname2"></h3><p class="sub" id="pemail"></p><span class="badge" id="pbadge"></span><p class="sub" id="pexp"></p>
+<nav class="snav" aria-label="Account sections"><button type="button" class="sn on" data-go="overview">Overview</button><button type="button" class="sn" data-go="profile">Profile</button><button type="button" class="sn" data-go="security">Password and devices</button><button type="button" class="sn" data-go="extension">Extension key</button><button type="button" class="sn" data-go="data">Your data</button></nav>
 <div class="btns col"><button class="alt" id="signout">Sign out</button><button class="alt" id="signoutall">Sign out on all devices</button></div></aside>
 <div class="dash-main">
+<div class="dh"><h2 id="dtitle">Overview</h2><p class="sub" id="dhello"></p></div>
+<div class="sec show" data-sec="overview">
+<div class="card"><h3>Plan and usage</h3><div id="usage"></div><div class="btns"><button class="alt" id="goplans">See plans</button></div></div>
+<div class="card"><h3>Payments</h3><div id="mypay"><p class="sub">Your submitted payments appear here.</p></div></div>
+<div class="card"><h3>Shortcuts</h3><div class="btns"><button class="alt sm" data-go="profile" type="button">Edit profile</button><button class="alt sm" data-go="extension" type="button">Extension key</button><button class="alt sm" data-go="data" type="button">My data</button></div></div>
+</div>
+<div class="sec" data-sec="profile">
 <div class="card"><h3>Profile</h3><div class="photo-row"><div class="avbig sm" id="avprev"></div><div><input type="file" id="pf_photo" accept="image/*" hidden><div class="btns"><button class="alt sm" id="pf_pick">Change photo</button><button class="alt sm" id="pf_rm">Remove</button></div></div></div>
 <label for="pf_name">Full name</label><input class="fld" type="text" id="pf_name" autocomplete="name"><label for="pf_email">Email</label><input class="fld" type="text" id="pf_email" disabled><label for="pf_phone">Phone number</label><input class="fld" type="text" id="pf_phone" inputmode="tel" autocomplete="tel" placeholder="+923001234567">
 <p class="sub fine">Saved on your profile. We do not verify it.</p><div class="btns"><button id="pf_save">Save profile</button></div><div class="status" id="pf_s"></div></div>
+<div class="card"><h3>Preferences</h3><label for="pref_cur">Price currency</label><select class="fld" id="pref_cur"></select><p class="sub fine">Used on the Plans page. We detect it from your location by default.</p></div>
+</div>
+<div class="sec" data-sec="security">
 <div class="card" id="pwcard"><h3 id="pw_h">Password</h3><div id="pw_oldrow"><label for="pw_old">Current password</label><input class="fld" type="password" id="pw_old" autocomplete="current-password"></div>
 <label for="pw_new">New password</label><input class="fld" type="password" id="pw_new" autocomplete="new-password" data-strength data-peer="pw_new2"><label for="pw_new2">Repeat new password</label><input class="fld" type="password" id="pw_new2" autocomplete="new-password">
 <div class="btns"><button id="pw_save">Save password</button></div><div class="status" id="pw_s"></div></div>
-<div class="card"><h3>Plan and usage</h3><div id="usage"></div><div class="btns"><button class="alt" id="goplans">See plans</button></div></div>
-<div class="card"><h3>Preferences</h3><label for="pref_cur">Price currency</label><select class="fld" id="pref_cur"></select><p class="sub fine">Used on the Plans page. We detect it from your location by default.</p></div>
 <div class="card"><h3>Devices</h3><div id="sessions"><p class="sub">Loading...</p></div><div class="btns"><button class="alt sm" id="sess_refresh">Refresh</button></div></div>
+</div>
+<div class="sec" data-sec="extension">
+<div class="card"><h3>Browser extension key</h3><p class="sub">Required once to use the Chat Printer Exporter extension on Messenger, Instagram, X, Telegram Web, LinkedIn or Discord. Paste it into the extension's popup.</p><div class="btns"><button class="alt sm" id="extkeygo">Get my extension key</button></div><p class="sub fine" id="extkeybox"></p></div>
+</div>
+<div class="sec" data-sec="data">
 <div class="card"><h3>Your data</h3><p class="sub">Download what we keep about you, or deactivate your account.</p><div class="btns"><button class="alt" id="dl_data">Download my data</button></div>
 <label for="deact_in">To deactivate, type DEACTIVATE</label><input class="fld" type="text" id="deact_in" autocomplete="off"><div class="btns"><button class="alt" id="deact">Deactivate account</button></div><div class="status" id="data_s"></div></div>
-<div class="card"><h3>Payments</h3><div id="mypay"><p class="sub">Your submitted payments appear here.</p></div></div>
-<div class="card"><h3>Browser extension key</h3><p class="sub">Required once to use the Chat Printer Exporter extension on Messenger, Instagram, X, Telegram Web, LinkedIn or Discord. Paste it into the extension's popup.</p><div class="btns"><button class="alt sm" id="extkeygo">Get my extension key</button></div><p class="sub fine" id="extkeybox"></p></div>
+</div>
 </div></div></div></section>
 
 <section id="admin" class="view page in" hidden><h2>Admin panel</h2>
@@ -194,5 +207,6 @@
 <script defer src="/vendor/appwrite.js"></script>
 <script defer src="/config.js"></script>
 <script defer src="/app.js"></script>
+<script defer src="/dash.js"></script>
 </body>
 </html>
