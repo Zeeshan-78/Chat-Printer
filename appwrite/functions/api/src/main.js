@@ -38,30 +38,40 @@ async function status(db, uid, admin) {
   return { ok: true, free_used: !!a.freeUsed, credits: a.credits || 0, is_admin: admin };
 }
 
-// Called right before a conversion starts. Consumes the free export or one credit.
-// "media" tells the browser whether it may include photos/voice notes/videos, and
-// "preview_messages" tells it to cut the chat down to that many messages (0 = full chat).
-async function begin(db, uid, size) {
+// Called when a chat file is chosen. It only CHECKS what the account may do; nothing is consumed here.
+// "mode" is 'credit' (full chat with media) or 'free' (text only, first FREE_PREVIEW_MESSAGES messages).
+// The credit / free export is consumed later by commit(), once an export has actually been produced.
+export async function begin(db, uid, size) {
   if (!Number.isFinite(size) || size < 0) return { ok: false, reason: 'Invalid file size.' };
   if (size > MAX_BYTES) return { ok: false, reason: 'This file is too large (max ' + Math.round(MAX_BYTES / MB) + ' MB).' };
   const a = await getAcct(db, uid);
-  if ((a.credits || 0) > 0) {
-    const r = await db.decrementRowColumn({ databaseId: DB(), tableId: T.acct, rowId: uid, column: 'credits', value: 1, min: 0 });
+  if ((a.credits || 0) > 0) return { ok: true, mode: 'credit', media: true, preview_messages: 0 };
+  if (!a.freeUsed) return { ok: true, mode: 'free', media: false, preview_messages: FREE_PREVIEW_MESSAGES };
+  return { ok: false, reason: 'You have used your free export. Buy a credit for PKR ' + PRICE_PKR + ' to export another chat.' };
+}
+
+// Called once, after an export (PDF / PNG / HTML) has actually been produced. Consumes one credit, or the free export.
+export async function commit(db, uid, mode) {
+  if (mode === 'credit') {
+    let r;
+    try {
+      r = await db.decrementRowColumn({ databaseId: DB(), tableId: T.acct, rowId: uid, column: 'credits', value: 1, min: 0 });
+    } catch (e) {
+      if (code(e) === 400 || code(e) === 404) return { ok: false, reason: 'No export credits left.' };
+      throw e;
+    }
     if (r.credits < 0) {
       await db.incrementRowColumn({ databaseId: DB(), tableId: T.acct, rowId: uid, column: 'credits', value: 1 });
-      return { ok: false, reason: 'No export credits left. Buy one for PKR ' + PRICE_PKR + '.' };
+      return { ok: false, reason: 'No export credits left.' };
     }
-    return { ok: true, media: true, preview_messages: 0 };
+    return { ok: true, credits: r.credits };
   }
-  if (!a.freeUsed) {
-    try {
-      await db.updateRow({ databaseId: DB(), tableId: T.acct, rowId: uid, data: { freeUsed: true } });
-    } catch (e) {
-      if (code(e) !== 404) throw e;
-    }
-    return { ok: true, media: false, preview_messages: FREE_PREVIEW_MESSAGES };
+  if (mode === 'free') {
+    await getAcct(db, uid);
+    await db.updateRow({ databaseId: DB(), tableId: T.acct, rowId: uid, data: { freeUsed: true } });
+    return { ok: true };
   }
-  return { ok: false, reason: 'You have used your free export. Buy a credit for PKR ' + PRICE_PKR + ' to export another chat.' };
+  return { ok: false, reason: 'Invalid mode.' };
 }
 
 const safeEq = (a, b) => timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
@@ -411,6 +421,7 @@ export const makeHandler = (db, users) => async ({ req, res, error }) => {
           throw e;
         }
       case 'begin': return res.json(await begin(db, uid, Number(b.size)));
+      case 'commit': return res.json(await commit(db, uid, String(b.mode || '')));
       case 'submit_payment': return res.json(await submit(db, uid, b));
       case 'my_payments': return res.json(await myPayments(db, uid));
       case 'create_checkout': return res.json(await createCheckout(uid, b));
