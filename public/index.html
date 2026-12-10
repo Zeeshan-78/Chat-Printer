@@ -13,6 +13,7 @@
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Chat Printer","url":"https://chatprinter.vercel.app/","description":"Convert exported WhatsApp chats to PDF, PNG or HTML in your browser. One free export, then pay per export for the full chat with media. Private by design.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://chatprinter.vercel.app/img/og-image.png","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0","highPrice":"1.49","offerCount":"2"}},{"@context":"https://schema.org","@type":"Organization","name":"Chat Printer","url":"https://chatprinter.vercel.app/","logo":"https://chatprinter.vercel.app/img/favicon-512.png"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my chat uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is processed inside your browser and never sent to a server."}},{"@type":"Question","name":"How do I export a chat?","acceptedAnswer":{"@type":"Answer","text":"In WhatsApp open the chat, tap the menu or the contact name, choose Export chat, then Include media, and save the .zip."}},{"@type":"Question","name":"What does the Free plan include?","acceptedAnswer":{"@type":"Answer","text":"One export in total, text only, limited to the first 50 messages of the chat. A paid export unlocks the full chat with photos, voice notes and videos."}},{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"Each export is paid individually, by card with automatic activation or with JazzCash, Easypaisa or SadaPay in Pakistan."}}]}]</script><meta name="theme-color" content="#008069">
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
+<link rel="preconnect" href="https://sgp.cloud.appwrite.io" crossorigin>
 </head>
 <body>
 <noscript><p style="padding:12px;text-align:center;background:#fde68a;color:#111">Chat Printer needs JavaScript to convert your chat in your browser.</p></noscript>
@@ -91,6 +92,7 @@
       <button id="png" class="alt" disabled>Download PNG images</button>
       <button id="html" class="alt" disabled>Download HTML (videos and voice play)</button>
     </div>
+    <div class="busy" id="busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="busytxt"></span></div>
     <div class="status" id="status"></div>
     <div class="info" id="info" hidden></div>
     <div class="hint">PDF: choose "Save as PDF" in the print window. PNG: if several images are created, your browser may ask permission for multiple downloads.</div>
@@ -203,8 +205,6 @@
 <div><h4>Support</h4><a href="#contact">Contact</a><a href="#contact" data-scroll="help">Help center</a><button class="linkbtn" id="fwa">WhatsApp support</button></div>
 <div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a></div></div>
 <div class="ftr-bot"><span>© 2026 Chat Printer</span><span>Not affiliated with WhatsApp or Meta Platforms, Inc. WhatsApp is a trademark of Meta Platforms, Inc.</span></div></footer>
-<script defer src="/vendor/html2canvas.min.js"></script>
-<script defer src="/vendor/jszip.min.js"></script>
 <script defer src="/vendor/appwrite.js"></script>
 <script defer src="/config.js"></script>
 <script defer src="/app.js"></script>
