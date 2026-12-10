@@ -7,6 +7,7 @@ export function mockDb(){
     async create(){if(ex.db)throw err(400,'The maximum number of databases allowed for the selected plan has reached.');ex.db=1},
     async createTable({tableId}){if(tables[tableId])throw err(409,'exists');tables[tableId]={rows:new Map(),cols:{},idx:{}}},
     async createStringColumn({tableId,key}){const t=need(tableId);if(t.cols[key])throw err(409,'exists');t.cols[key]=1},
+    async createBooleanColumn({tableId,key}){const t=need(tableId);if(t.cols[key])throw err(409,'exists');t.cols[key]=1},
     async createIntegerColumn({tableId,key}){const t=need(tableId);if(t.cols[key])throw err(409,'exists');t.cols[key]=1},
     async createDatetimeColumn({tableId,key}){const t=need(tableId);if(t.cols[key])throw err(409,'exists');t.cols[key]=1},
     async createIndex({tableId,key,type,columns}){const t=need(tableId);if(t.idx[key])throw err(409,'exists');t.idx[key]={type,columns}},
