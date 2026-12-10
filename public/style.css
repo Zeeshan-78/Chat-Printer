@@ -281,7 +281,7 @@ select:focus,input:focus,.fld:focus{outline:0;border-color:var(--accent);box-sha
 .sec.show .card:hover{transform:translateY(-2px);border-color:var(--accent)}
 #dash:not([hidden]){animation:cpFade .4s both}
 .mock .mbub{animation:cpRise .5s both}
-.hdr-r .acct-chip,.cta{transition:transform .15s,box-shadow .15s,background .15s}.cta:not(.ghost){animation:cpPulse 2.4s 1.5s 3}
+.hdr-r .acct-chip,.cta{transition:transform .15s,box-shadow .15s,background .15s}
 @keyframes cpRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes cpFade{from{opacity:0}to{opacity:1}}
 @keyframes cpPulse{0%,100%{box-shadow:0 0 0 0 rgba(14,143,114,.4)}70%{box-shadow:0 0 0 12px rgba(14,143,114,0)}}
@@ -318,10 +318,14 @@ html.tt *{transition:background-color .25s,color .25s,border-color .25s}
 @keyframes cpSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:1.8s!important}}
 .chat.free{position:relative}
-.wm{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;display:grid;grid-template-columns:repeat(auto-fill,160px);grid-auto-rows:130px;justify-content:center;z-index:3}
-.wm i{display:flex;align-items:center;justify-content:center;gap:6px;transform:rotate(-20deg);opacity:.22;color:#000;font:700 13px system-ui,sans-serif;font-style:normal;white-space:nowrap}
-.chat.dark .wm i{color:#fff}
-.wm img{width:22px;height:auto}
-.wmf{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;background:#0B7A62;color:#fff;font:600 12px system-ui,sans-serif;text-align:center}
-.wmf img{width:20px;height:auto;background:#fff;border-radius:4px;padding:2px;flex:none}
-@media print{.wm,.wmf{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.cpwm{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;display:grid;grid-template-columns:repeat(auto-fill,160px);grid-auto-rows:130px;justify-content:center;z-index:3}
+.cpwm i{display:flex;align-items:center;justify-content:center;gap:6px;transform:rotate(-20deg);opacity:.22;color:#000;font:700 13px system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.chat.dark .cpwm i{color:#fff}
+.cpwm img{width:22px;height:auto}
+.cpwmf{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;background:#0B7A62;color:#fff;font:600 12px system-ui,sans-serif;text-align:center}
+.cpwmf img{width:20px;height:auto;background:#fff;border-radius:4px;padding:2px;flex:none}
+@media print{.cpwm,.cpwmf{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* v9: smoother scrolling */
+.rv{will-change:opacity,transform}.rv.done{will-change:auto}
+.chat:not(.export) .msgs{contain:layout paint}
