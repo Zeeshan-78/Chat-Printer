@@ -228,9 +228,9 @@
   }
   }
   function wmEls(root){
-    const L=wmLogo||'/img/logo-icon.png',w=el('div','wm');w.setAttribute('aria-hidden','true');
+    const L=wmLogo||'/img/logo-icon.png',w=el('div','cpwm');w.setAttribute('aria-hidden','true');
     for(let i=0;i<60;i++){const t=el('i'),im=el('img');im.src=L;im.alt='';t.appendChild(im);t.appendChild(document.createTextNode('Chat Printer'));w.appendChild(t);}
-    const f=el('div','wmf'),im2=el('img');im2.src=L;im2.alt='';f.appendChild(im2);
+    const f=el('div','cpwmf'),im2=el('img');im2.src=L;im2.alt='';f.appendChild(im2);
     f.appendChild(document.createTextNode('Made with Chat Printer \u00b7 Free preview: first '+FREE_PREVIEW_MESSAGES+' messages'));
     root.appendChild(f);root.appendChild(w);root.classList.add('free');
   }
@@ -256,19 +256,21 @@
     const stage=$('#stage');
     if(!messages.length){busy(false);return;}
     io.disconnect();chatInfo();
-    const list=visible();$('#shown').textContent=list.length===messages.length?'':'Showing '+list.length+' of '+messages.length+' messages.';
-    const tok=++rTok;
-    if(!list.length){stage.replaceChildren(el('div','empty','No messages match your filters.'));busy(false);return;}
-    const FIRST=200,STEP=400,node=buildChat(list.slice(0,FIRST),false);
-    stage.replaceChildren(node);
-    if(list.length<=FIRST){busy(false);return;}
-    let i=FIRST;busy(true,'Loading messages 0%');
-    (function step(){
-      if(tok!==rTok)return;
-      addMsgs(node._box,list.slice(i,i+STEP),node._c);i+=STEP;
-      if(i<list.length){$('#busytxt').textContent='Loading messages '+Math.round(i/list.length*100)+'%';setTimeout(step,0);}
-      else busy(false);
-    })();
+    const list=visible(),tok=++rTok;
+    if(!list.length){$('#shown').textContent='';stage.replaceChildren(el('div','empty','No messages match your filters.'));busy(false);return;}
+    // The preview only keeps a page of messages in the page at a time and adds more as you scroll,
+    // so very long chats stay smooth. PDF, PNG and HTML exports always include every message.
+    const PAGE=300,node=buildChat(list.slice(0,PAGE),false);let i=PAGE;
+    stage.replaceChildren(node);busy(false);
+    const lbl=()=>{$('#shown').textContent=(list.length===messages.length?'':'Showing '+list.length+' of '+messages.length+' messages. ')+(i<list.length?'Preview shows '+i+' of '+list.length+' - scroll down for more. Exports include everything.':'');};
+    lbl();
+    if(i<list.length){
+      const box=node._box;
+      box.addEventListener('scroll',()=>{
+        if(tok!==rTok||i>=list.length)return;
+        if(box.scrollTop+box.clientHeight>box.scrollHeight-900){addMsgs(box,list.slice(i,i+PAGE),node._c);i+=PAGE;lbl();}
+      },{passive:true});
+    }
   }
 
   function status(t){$('#status').textContent=t;}
@@ -299,7 +301,7 @@
   function readFile(f){
     if(!f)return;
     $('#fname').textContent=f.name;
-    if(cpPass!==f){cpGate(f).then(ok=>{if(ok){cpPass=f;readFile(f);}});return;}cpPass=null;
+    if(cpPass!==f){cpGate(f).then(ok=>{if(ok){cpPass=f;readFile(f);}});return;}cpPass=null;cpCommitted=false;
     urls.forEach(p=>p.then(u=>URL.revokeObjectURL(u)));urls=new Map();zipMap=new Map();
     busy(true,'Reading '+f.name+'...');
     if(/\.zip$/i.test(f.name)){readZip(f);return;}
@@ -329,7 +331,9 @@
       $('#stage').replaceChildren(node);
       await Promise.all(node._ready);
     }finally{busy(false);}
-    status('');window.print();
+    status('');
+    const done=()=>{window.removeEventListener('afterprint',done);commitOnce();};
+    window.addEventListener('afterprint',done);window.print();
   });
   window.addEventListener('afterprint',render);
   $('#dfrom').addEventListener('change',render);$('#dto').addEventListener('change',render);
@@ -361,7 +365,7 @@
   const AW=window.Appwrite, awOk=!!AW&&!APPWRITE_PROJECT_ID.startsWith('YOUR-')&&!FUNCTION_ID.startsWith('YOUR-');
   const client=awOk?new AW.Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID):null;
   const account=client&&new AW.Account(client), fns=client&&new AW.Functions(client);
-  let user=null,st=null,cpPass=null,otpUser=null,cpErr='',cpMedia=false,cpPreviewLimit=0,needPw=false,loading=true,pendScroll=null,resetCtx=null,aTab='pay',uOff=0;
+  let user=null,st=null,cpPass=null,otpUser=null,cpErr='',cpMedia=false,cpPreviewLimit=0,cpMode='',cpCommitted=false,needPw=false,loading=true,pendScroll=null,resetCtx=null,aTab='pay',uOff=0;
   const cpFmt=n=>n>=GB?(n/GB).toFixed(1)+' GB':Math.round(n/MB)+' MB';
   const amsg=t=>{$('#aus').textContent=t;}, say=(s,t)=>{$(s).textContent=t;};
   const initials=n=>((n||'?').trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'?').toUpperCase();
@@ -509,12 +513,19 @@
     }
     loading=false;route();
   }
+  // The credit / free export is only used up once an export has really been produced.
+  async function commitOnce(){
+    if(cpCommitted||!cpMode)return;
+    cpCommitted=true;
+    try{const r=await api('commit',{mode:cpMode});if(!r||!r.ok)cpCommitted=false;}catch(e){cpCommitted=false;}
+    try{cpRefresh();}catch(e){}
+  }
   async function cpGate(f){
     if(!account){status('Sign-in is not configured yet.');return false;}
     if(!user){status('Please sign in first.');location.hash='account';return false;}
     if(needPw){status('Please finish your account first: set a password on the Account page.');location.hash='account';return false;}
     const r=await api('begin',{size:f.size});
-    cpMedia=!!r.media;cpPreviewLimit=r.preview_messages||0;
+    cpMedia=!!r.media;cpPreviewLimit=r.preview_messages||0;cpMode=r.ok?(r.mode||''):'';
     cpRefresh();
     if(!r.ok){status(r.reason||'Could not check your plan. Try again.');return false;}
     return true;
@@ -799,7 +810,7 @@
   });
   const views=['home','contact','billing','account','admin'];
   let curView='';
-  const rvio=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');rvio.unobserve(e.target);}}),{threshold:.12}):null;
+  const rvio=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');rvio.unobserve(e.target);setTimeout(()=>e.target.classList.add('done'),1000);}}),{threshold:.12}):null;
   function reveal(){document.querySelectorAll('.rv:not(.show)').forEach(n=>{if(rvio)rvio.observe(n);else n.classList.add('show');});}
   function route(){
     let v=(location.hash||'#home').slice(1);if(!views.includes(v))v='home';
@@ -846,6 +857,7 @@
       const b=new Blob(parts,{type:'text/html'});
       const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='chat.html';a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      await commitOnce();
       status('Done: chat.html ('+(b.size/1048576).toFixed(1)+' MB). Open it in any browser.'+(c.skipped?' '+c.skipped+' very large file(s) were not embedded to keep the file openable.':''));
     }catch(e){status('Could not build HTML: '+e.message);}
     busy(false);btn.disabled=false;
@@ -873,7 +885,7 @@
         },'image/png'));
         await new Promise(r=>setTimeout(r,350));
       }
-      status('Done: '+parts+' image(s) downloaded.');
+      await commitOnce();status('Done: '+parts+' image(s) downloaded.');
     }catch(e){status('Could not create PNG: '+e.message);}
     finally{holder.remove();$('#png').disabled=false;busy(false);}
   });
