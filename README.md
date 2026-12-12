@@ -65,7 +65,7 @@ vercel.json                  deployment settings and security headers
 
 ## Getting started
 
-Follow [docs/SETUP.md](docs/SETUP.md). In short: create an Appwrite project, deploy the function, put your IDs in `public/config.js`, deploy the repository on Vercel, then press "Run database setup" in the admin box.
+In short: create an Appwrite project, deploy the function, put your IDs in `public/config.js`, deploy the repository on Vercel, then press "Run database setup" in the admin box.
 
 To look at the site locally: `npx serve public`.
 
